@@ -12,3 +12,6 @@ Link público: `https://raw.githubusercontent.com/DiogoFaleiro/dfsystem-midias/m
 
 ## Fundador
 - `fundador/diogo-faleiro.jpg` — foto da seção "Quem está por trás"
+
+## Materiais gratuitos
+- `materiais/DFmoney-Controle-Total.xlsx` — planilha de controle financeiro entregue no quiz "Check-up Financeiro" do site
