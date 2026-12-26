@@ -1,0 +1,17 @@
+# palavras com tempo vindas do ElevenLabs (inicio de cada palavra) -> out/<peca>.json
+import json,re,unicodedata
+def nz(w):
+    w=unicodedata.normalize('NFD',w.lower());return re.sub(r'[^a-z0-9%$]','',''.join(c for c in w if unicodedata.category(c)!='Mn'))
+A=(47.68,"Tem|0 conta|.24 vencendo|.52 na|1.08 virada|1.2 do|1.6 ano?|1.8 Cuidado:|2.4 nem|3.44 toda|3.76 conta|4.08 espera.|4.587 As|6.72 agências|6.88 fecham|7.44 na|7.72 quinta,|7.92 dia|8.48 31,|8.64 e|9.48 só|9.6 voltam|9.76 na|10.16 segunda,|10.36 4|11 de|11.36 janeiro.|11.52 Água,|12.48 luz|12.92 e|13.16 telefone|13.28 que|13.92 vencem|14.04 dia|14.48 31,|14.64 ou|15.44 dia|15.6 1º,|15.76 podem|16.56 ser|16.8 pagos|17.04 no|17.36 dia|17.44 útil|17.68 seguinte,|18.04 sem|18.76 acréscimo.|18.96 Imposto,|19.84 não.|20.48 Esse|21.12 você|21.44 precisa|21.68 pagar|22.08 antes,|22.48 para|23.04 fugir|23.2 de|23.52 juros|23.76 e|24.12 multa.|24.24 Então|25.88 faça|26.16 isto|26.48 hoje:|26.8 abra|27.6 o|27.867 aplicativo|27.92 do|28.48 banco,|28.56 veja|29.28 tudo|29.68 o|29.92 que|30 vence|30.16 até|30.48 o|30.64 dia|30.72 4,|30.96 e|31.56 pague|31.76 ou|32.24 agende|32.4 até|32.88 quarta,|33.12 dia|33.68 30.|33.84 Na|34.68 fatura|34.76 do|35.08 cartão,|35.2 não|36 conte|36.4 com|36.64 prazo|36.76 extra.|37.2 No|38.48 DFmoney,|38.64 você|39.6 cadastra|39.8 a|40.32 conta|40.52 e|40.84 recebe|41 um|41.28 lembrete|41.36 antes|42.08 de|42.28 vencer.|42.36 Teste|43.4 7|43.76 dias|44.16 grátis.|44.48 Link|45.253 no|45.48 canal.|45.6 Respeite|46.4 o|46.84 seu|46.92 dinheiro.|47.12")
+B=(42.8,"Quanto|0 de|.36 2027|.48 você|1.68 já|1.92 gastou?|2.04 Parece|3.584 estranho,|3.92 mas|4.92 o|5.16 ano|5.28 que|5.48 vem|5.6 já|5.88 tem|6.08 conta.|6.4 São|7.12 as|7.28 compras|7.44 parceladas.|7.76 Faça|9.12 este|9.48 teste|9.68 em|10.12 5|10.32 minutos.|10.56 Abra|11.52 o|11.787 aplicativo|11.84 do|12.4 cartão|12.48 e|13.12 procure|13.28 as|13.6 próximas|13.76 faturas.|14.2 Some|15.2 as|15.48 parcelas|15.6 de|16.12 janeiro,|16.24 fevereiro|16.96 e|17.68 março.|17.76 Um|19 exemplo:|19.12 R$|20.04 400|20.3 em|20.72 janeiro,|20.88 R$|21.6 300|21.8 em|22.16 fevereiro|22.24 e|22.96 R$|23.12 200|23.3 em|23.68 março.|23.84 São|24.72 R$|24.92 900|25.2 que|26 já|26.24 têm|26.48 dono,|26.72 antes|27.28 de|27.68 o|27.733 ano|27.84 começar.|28 Agora|28.96 você|29.24 sabe|29.52 se|29.84 cabe|29.96 mais|30.24 uma|30.56 parcela,|30.72 ou|31.44 não.|31.6 No|32.56 DFmoney,|32.72 você|33.64 anota|33.92 cada|34.4 gasto|34.72 pelo|35.12 WhatsApp|35.36 e|36.08 acompanha|36.32 o|36.68 total.|36.8 Teste|37.6 7|38.08 dias|38.48 grátis.|38.8 Link|39.52 no|39.8 canal.|39.92 Quanto|40.72 deu|41.04 a|41.173 sua|41.24 soma?|41.44 Comenta|42.08 aqui.|42.44")
+for k,(D,s) in(('fa',A),('fb',B)):
+    P=[x.split('|') for x in s.split(' ')];W=[a for a,_ in P];C=[];cur=[]
+    for i,w in enumerate(W):
+        if cur and ((w=='e' and W[i+1]=='R$') or (w=='e' and W[i+1]=='acompanha') or len(' '.join(W[x] for x in cur+[i]))>54): C.append(cur);cur=[]
+        cur.append(i)
+        if re.search(r'[.?!:]$',w) or (w.endswith(',') and len(' '.join(W[x] for x in cur))>24): C.append(cur);cur=[]
+    if cur:C.append(cur)
+    for i in range(1,len(C)):
+        if len(C[i])<3 and not re.search(r'[.?!:]$',W[C[i-1][-1]]) and len(C[i-1])>5: C[i][:0]=C[i-1][-2:];C[i-1]=C[i-1][:-2]
+    json.dump({'dur':D,'words':[[a,float(b),nz(a)] for a,b in P],'caps':[[c[0],c[-1]] for c in C]},open(f'out/{k}.json','w'),ensure_ascii=False)
+    print(k,[' '.join(W[c[0]:c[-1]+1]) for c in C])

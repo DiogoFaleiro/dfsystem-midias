@@ -5,3 +5,4 @@ Copie esta pasta para /root/v e instale lucide-static em /root/clinica (npm i lu
 3. `python3 src/page.py <peça>`; `python3 src/render.py <peça> sheet folha.jpg [tempos]` para conferir quadros.
 4. `src/audio.py` (função go): trilha sintetizada, efeitos e -14 LUFS. `go.sh`: render em partes, juntar com concat.
 Peças: longo (16:9), s1 e s2 (9:16). Mude os tipos de cena a cada semana.
+Quando o ElevenLabs devolve o tempo das palavras, use src/tempos.py no lugar de tr.py e align.py (exemplo: fa e fb, Shorts de 28 e 30/12/2026).
