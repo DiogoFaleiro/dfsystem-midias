@@ -26,18 +26,19 @@ def music(D):
     y=sosfilt(butter(2,[70,4200],'band',fs=SR,output='sos'),y,axis=0);d=int(.19*SR);w=y.copy()
     for k in range(1,5): w[d*k:]+=y[:-d*k][:,::-1]*.28**k*1.3
     return w/np.abs(w).max()
-def go(k,T,cuts):
+def go(k,T,cuts,trilha=None,vol=.17,saida=None,duck=.55):
+    trilha=trilha or music;saida=saida or k
     v=sf.read(f'a/{k}_f.wav')[0];N=int(T*SR);V=np.zeros(N);V[:len(v)]=v[:N]
     V=sosfilt(butter(2,75,'high',fs=SR,output='sos'),V);rms=np.sqrt((V[np.abs(V)>.01]**2).mean());V*=.13/rms
     e=np.sqrt(np.convolve(V**2,np.ones(4410)/4410,'same'));env=np.clip(e/.05,0,1);env=np.convolve(env,np.ones(13230)/13230,'same')
-    M=music(T)[:N]*.17;M*=(1-.55*env)[:,None];f=np.ones(N);f[:SR]=np.linspace(0,1,SR);f[-2*SR:]=np.linspace(1,0,2*SR);M*=f[:,None]
+    M=trilha(T)[:N]*vol;M*=(1-duck*env)[:,None];f=np.ones(N);f[:SR]=np.linspace(0,1,SR);f[-2*SR:]=np.linspace(1,0,2*SR);M*=f[:,None]
     X=M+V[:,None]
     P='/home/claude/dfsystem-midias/producao/terca-fiscal-template/public/sfx/'
     wh,s1=sf.read(P+'whoosh.wav');wh=wh if wh.ndim==2 else np.stack([wh]*2,1);wh=wh/np.abs(wh).max()*.05
     if s1!=SR: wh=np.stack([np.interp(np.arange(0,len(wh),s1/SR),np.arange(len(wh)),wh[:,c]) for c in(0,1)],1)
     for t in cuts:
         i=int(max(0,t-.05)*SR);w=wh[:N-i];X[i:i+len(w)]+=w
-    sf.write(f'out/{k}_mix.wav',X*.8/max(.8,np.abs(X).max()),SR)
-    j=subprocess.run(['ffmpeg','-hide_banner','-i',f'out/{k}_mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json','-f','null','-'],capture_output=True,text=True).stderr;j=json.loads(j[j.rindex('{'):])
-    subprocess.run(['ffmpeg','-v','error','-y','-i',f'out/{k}_mix.wav','-af',f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}",'-ar','48000','-c:a','aac','-b:a','192k',f'out/{k}.m4a'])
-    print(k,j['input_i'],T,subprocess.run(f"ffmpeg -hide_banner -i out/{k}.m4a -af ebur128=peak=true -f null - 2>&1|grep -E '^ +(I:|Peak:)'|tr -s ' \n' ' '",shell=True,capture_output=True,text=True).stdout)
+    sf.write(f'out/{saida}_mix.wav',X*.8/max(.8,np.abs(X).max()),SR)
+    j=subprocess.run(['ffmpeg','-hide_banner','-i',f'out/{saida}_mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json','-f','null','-'],capture_output=True,text=True).stderr;j=json.loads(j[j.rindex('{'):])
+    subprocess.run(['ffmpeg','-v','error','-y','-i',f'out/{saida}_mix.wav','-af',f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}",'-ar','48000','-c:a','aac','-b:a','192k',f'out/{saida}.m4a'])
+    print(k,j['input_i'],T,subprocess.run(f"ffmpeg -hide_banner -i out/{saida}.m4a -af ebur128=peak=true -f null - 2>&1|grep -E '^ +(I:|Peak:)'|tr -s ' \n' ' '",shell=True,capture_output=True,text=True).stdout)
