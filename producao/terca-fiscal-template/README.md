@@ -5,7 +5,7 @@ Código do vídeo semanal (motion graphics, 30 fps, 9:16 1080x1920 e 16:9 1920x1
 ## Toda semana
 1. Copie esta pasta, rode `npm install`.
 2. Troque **só** `src/episode.ts` (número, tema do painel, próximo tema, tempos) e `src/Scenes.tsx` (cenas do episódio).
-3. Coloque em `public/`: `narracao.wav` (ou ajuste o nome em `src/Root.tsx`) e `trilha.mp3`. Não versionar áudio.
+3. Coloque em `public/` a `narracao.wav` (ou ajuste o nome em `src/Root.tsx`). A `trilha.mp3` oficial da série já está versionada (aprovada pelo Diogo no ep. 07, ElevenLabs Music): reutilize sem gerar outra. Não versionar a narração.
 4. Tempos das palavras: transcrição do ElevenLabs (scribe) salva em `src/words-epNN.json` ({w,s,e}).
 5. Se trechos da narração forem regravados, preencha `SPLICES` em `episode.ts` (cenas no tempo original, legendas no tempo final).
 6. Conferência: `node stills.mjs TercaV ../stills 5 30 60 95` (bundle uma vez, vários quadros).
